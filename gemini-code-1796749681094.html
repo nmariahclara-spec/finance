@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Personal Finance OS — Forest Premium</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --bg-cream: #F4F1E8;
+      --sage-light: #C7CFBC;
+      --sage-mid: #84977B;
+      --forest-primary: #344E41;
+      --forest-deep: #14291F;
+    }
+    body {
+      background-color: #F4F1E8;
+      color: #14291F;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #F4F1E8; }
+    ::-webkit-scrollbar-thumb { background: #C7CFBC; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #84977B; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, useRef } = React;
+
+    const Icon = ({ name, className = "w-4 h-4" }) => {
+      const icons = {
+        home: <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />,
+        list: <><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></>,
+        card: <><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></>,
+        calendar: <><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></>,
+        pie: <><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></>,
+        heart: <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>,
+        shield: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>,
+        brain: <><circle cx="12" cy="12" r="9"/><path d="M9 9h.01M15 9h.01M8 14s1.5 2 4 2 4-2 4-2"/></>,
+        settings: <><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></>,
+        cloud: <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>,
+        download: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></>,
+        upload: <><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></>,
+        calc: <><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="8.01" y2="10"/><line x1="12" y1="10" x2="12.01" y2="10"/><line x1="16" y1="10" x2="16.01" y2="10"/><line x1="8" y1="14" x2="8.01" y2="14"/><line x1="12" y1="14" x2="12.01" y2="14"/><line x1="16" y1="14" x2="16.01" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/><line x1="16" y1="18" x2="16.01" y2="18"/></>
+      };
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+          {icons[name] || icons.home}
+        </svg>
+      );
+    };
+
+    const fmt = (cents) => {
+      const val = (Number(cents || 0) / 100);
+      return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    };
+    const toCents = (val) => Math.round(parseFloat(String(val).replace(',', '.')) * 100) || 0;
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+    const ymKey = (dateStr) => (dateStr || todayISO()).slice(0, 7);
+
+    function addMonthsYM(ym, add) {
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, m - 1 + add, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function formatYM(ym) {
+      const [y, m] = ym.split('-').map(Number);
+      const names = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      return `${names[(m - 1) % 12]}/${String(y).slice(2)}`;
+    }
+
+    function resolveStatementYM(dateStr, closingDay) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const base = `${y}-${String(m).padStart(2, '0')}`;
+      return d >= closingDay ? addMonthsYM(base, 1) : base;
+    }
+
+    const DEFAULT_CATEGORIES = [
+      { id: 'moradia', name: 'Moradia', type: 'essential', budgetCents: 160000 },
+      { id: 'alimentacao', name: 'Alimentação', type: 'essential', budgetCents: 90000 },
+      { id: 'transporte', name: 'Transporte', type: 'essential', budgetCents: 45000 },
+      { id: 'pets', name: 'Pets e Veterinário', type: 'essential', budgetCents: 30000 },
+      { id: 'saude', name: 'Saúde', type: 'essential', budgetCents: 25000 },
+      { id: 'compras', name: 'Compras', type: 'discretionary', budgetCents: 40000 },
+      { id: 'tecnologia', name: 'Tecnologia', type: 'discretionary', budgetCents: 25000 },
+      { id: 'lazer', name: 'Lazer', type: 'discretionary', budgetCents: 35000 },
+      { id: 'assinaturas', name: 'Assinaturas', type: 'discretionary', budgetCents: 15000 },
+      { id: 'presentes', name: 'Presentes', type: 'discretionary', budgetCents: 15000 },
+      { id: 'servicos', name: 'Serviços', type: 'essential', budgetCents: 20000 },
+      { id: 'outros', name: 'Outros', type: 'discretionary', budgetCents: 20000 }
+    ];
+
+    function createDemoState() {
+      const curYM = ymKey(todayISO());
+      const prev1 = addMonthsYM(curYM, -1);
+      const prev2 = addMonthsYM(curYM, -2);
+      return {
+        version: 2,
+        isDemo: true,
+        updatedAt: Date.now(),
+        settings: {
+          netSalaryCents: 520000,
+          payday: 5,
+          safetyMarginCents: 30000,
+          wishlistCooldownDays: 3,
+          sheetsUrl: '',
+          autoSync: false
+        },
+        accounts: [
+          { id: 'acc-1', name: 'Conta Principal', initialBalanceCents: 285000 }
+        ],
+        cards: [
+          { id: 'card-1', name: 'Nubank Ultravioleta', bank: 'Nubank', limitCents: 850000, closingDay: 12, dueDay: 19, color: '#344E41', active: true },
+          { id: 'card-2', name: 'Itaú Click', bank: 'Itaú', limitCents: 420000, closingDay: 22, dueDay: 28, color: '#14291F', active: true }
+        ],
+        categories: DEFAULT_CATEGORIES,
+        recurring: [
+          { id: 'rec-1', description: 'Aluguel + Condomínio', amountCents: 155000, categoryId: 'moradia', method: 'debit', day: 10, active: true },
+          { id: 'rec-2', description: 'Internet + Celular', amountCents: 16900, categoryId: 'servicos', method: 'debit', day: 15, active: true },
+          { id: 'rec-3', description: 'Streaming & Música', amountCents: 8990, categoryId: 'assinaturas', method: 'credit', cardId: 'card-1', day: 8, active: true }
+        ],
+        transactions: [
+          { id: 'tx-1', kind: 'income', description: 'Salário Líquido', amountCents: 520000, date: `${curYM}-05`, categoryId: 'outros', method: 'debit', accountId: 'acc-1' },
+          { id: 'tx-2', kind: 'expense', description: 'Supermercado Mensal', amountCents: 48500, date: `${curYM}-06`, categoryId: 'alimentacao', method: 'debit', accountId: 'acc-1' },
+          { id: 'tx-3', kind: 'expense', description: 'Ração e Petshop', amountCents: 21000, date: `${curYM}-07`, categoryId: 'pets', method: 'credit', cardId: 'card-1', installmentsTotal: 1, firstStatementYM: curYM },
+          { id: 'tx-4', kind: 'expense', description: 'Fone Noise Cancelling', amountCents: 120000, date: `${prev2}-10`, categoryId: 'tecnologia', method: 'credit', cardId: 'card-1', installmentsTotal: 6, firstStatementYM: prev2 },
+          { id: 'tx-5', kind: 'expense', description: 'Tênis Corrida', amountCents: 54000, date: `${prev1}-14`, categoryId: 'compras', method: 'credit', cardId: 'card-2', installmentsTotal: 3, firstStatementYM: prev1 },
+          { id: 'tx-6', kind: 'expense', description: 'Jantar Fim de Semana', amountCents: 16500, date: `${curYM}-08`, categoryId: 'lazer', method: 'credit', cardId: 'card-2', installmentsTotal: 1, firstStatementYM: curYM }
+        ],
+        statementOverrides: {},
+        paidStatements: {},
+        emergencyGoal: {
+          targetMonths: 6,
+          currentCents: 450000,
+          monthlyPlannedCents: 60000,
+          accountName: 'Caixinha Reserva CDI'
+        },
+        provisions: [
+          { id: 'prov-1', name: 'Vacinas & Check-up Pet', targetCents: 90000, savedCents: 30000, monthlyCents: 10000 },
+          { id: 'prov-2', name: 'Presentes Fim de Ano', targetCents: 120000, savedCents: 40000, monthlyCents: 15000 }
+        ],
+        wishlist: [
+          { id: 'w-1', name: 'Cadeira Ergonômica', priceCents: 145000, categoryId: 'moradia', priority: 'Alta', installments: 6, cardId: 'card-1', createdAt: new Date(Date.now() - 6 * 86400000).toISOString(), status: 'Em avaliação', notes: 'Melhora postura no home office' },
+          { id: 'w-2', name: 'Cafeteira Espresso', priceCents: 68000, categoryId: 'compras', priority: 'Média', installments: 3, cardId: 'card-2', createdAt: todayISO(), status: 'Desejado', notes: 'Em período de reflexão' }
+        ],
+        avoidedSavingsCents: 39000,
+        dismissedAlerts: []
+      };
+    }
+
+    function createEmptyState() {
+      return {
+        ...createDemoState(),
+        isDemo: false,
+        updatedAt: Date.now(),
+        settings: {
+          netSalaryCents: 0,
+          payday: 5,
+          safetyMarginCents: 0,
+          wishlistCooldownDays: 3,
+          sheetsUrl: '',
+          autoSync: false
+        },
+        accounts: [{ id: 'acc-1', name: 'Conta Corrente', initialBalanceCents: 0 }],
+        cards: [],
+        recurring: [],
+        transactions: [],
+        statementOverrides: {},
+        paidStatements: {},
+        emergencyGoal: { targetMonths: 6, currentCents: 0, monthlyPlannedCents: 0, accountName: 'Reserva de Emergência' },
+        provisions: [],
+        wishlist: [],
+        avoidedSavingsCents: 0,
+        dismissedAlerts: []
+      };
+    }
+
+    function computeFinancialModel(state) {
+      const curYM = ymKey(todayISO());
+      const months12 = Array.from({ length: 12 }, (_, i) => addMonthsYM(curYM, i));
+
+      let bankBalanceCents = state.accounts.reduce((acc, a) => acc + (a.initialBalanceCents || 0), 0);
+      state.transactions.forEach(tx => {
+        if (tx.kind === 'income') bankBalanceCents += tx.amountCents;
+        else if (tx.kind === 'expense' && tx.method === 'debit') bankBalanceCents -= tx.amountCents;
+        else if (tx.kind === 'invoice_payment') bankBalanceCents -= tx.amountCents;
+        else if (tx.kind === 'reserve_deposit') bankBalanceCents -= tx.amountCents;
+      });
+
+      const installmentsList = [];
+      const statementItemsMap = {};
+
+      const pushStmtItem = (cardId, ym, item) => {
+        const key = `${cardId}_${ym}`;
+        if (!statementItemsMap[key]) statementItemsMap[key] = [];
+        statementItemsMap[key].push(item);
+      };
+
+      state.transactions.forEach(tx => {
+        if (tx.kind === 'expense' && tx.method === 'credit' && tx.cardId) {
+          const total = Math.max(1, tx.installmentsTotal || 1);
+          const basePart = Math.floor(tx.amountCents / total);
+          const remainder = tx.amountCents - basePart * total;
+          const card = state.cards.find(c => c.id === tx.cardId);
+          const startYM = tx.firstStatementYM || resolveStatementYM(tx.date, card ? card.closingDay : 15);
+          const prepaidCount = tx.prepaidCount || 0;
+          const activeCount = Math.max(1, total - prepaidCount);
+
+          for (let i = 0; i < activeCount; i++) {
+            const partAmount = i === 0 ? basePart + remainder : basePart;
+            const targetYM = addMonthsYM(startYM, i);
+            const item = {
+              id: `${tx.id}_p${i + 1}`,
+              txId: tx.id,
+              cardId: tx.cardId,
+              description: total > 1 ? `${tx.description} (${i + 1}/${activeCount})` : tx.description,
+              categoryId: tx.categoryId,
+              date: tx.date,
+              ym: targetYM,
+              partNumber: i + 1,
+              partsTotal: activeCount,
+              amountCents: partAmount
+            };
+            installmentsList.push(item);
+            pushStmtItem(tx.cardId, targetYM, item);
+          }
+        } else if (tx.kind === 'refund' && tx.cardId) {
+          const targetYM = tx.firstStatementYM || curYM;
+          pushStmtItem(tx.cardId, targetYM, {
+            id: tx.id,
+            txId: tx.id,
+            cardId: tx.cardId,
+            description: `Estorno: ${tx.description}`,
+            categoryId: tx.categoryId,
+            date: tx.date,
+            ym: targetYM,
+            amountCents: -Math.abs(tx.amountCents)
+          });
+        }
+      });
+
+      state.recurring.filter(r => r.active && r.method === 'credit' && r.cardId).forEach(rec => {
+        months12.forEach(ym => {
+          pushStmtItem(rec.cardId, ym, {
+            id: `${rec.id}_${ym}`,
+            txId: rec.id,
+            cardId: rec.cardId,
+            description: `${rec.description} (Recorrente)`,
+            categoryId: rec.categoryId,
+            date: `${ym}-${String(rec.day || 10).padStart(2, '0')}`,
+            ym,
+            amountCents: rec.amountCents,
+            isRecurring: true
+          });
+        });
+      });
+
+      const cardSummaries = state.cards.map(card => {
+        const getStatement = (ym) => {
+          const key = `${card.id}_${ym}`;
+          const items = statementItemsMap[key] || [];
+          const calculatedCents = items.reduce((s, it) => s + it.amountCents, 0);
+          const overrideCents = state.statementOverrides[key];
+          const totalCents = overrideCents !== undefined ? overrideCents : calculatedCents;
+          const paidCents = state.paidStatements[key] || 0;
+          const openCents = Math.max(0, totalCents - paidCents);
+          const todayDay = new Date().getDate();
+          let status = 'Aberta';
+          if (totalCents > 0 && openCents === 0) status = 'Paga';
+          else if (paidCents > 0 && openCents > 0) status = 'Parcialmente paga';
+          else if (ym < curYM && openCents > 0) status = 'Vencida';
+          else if (ym === curYM && todayDay >= card.closingDay) status = 'Fechada';
+          return { key, ym, items, calculatedCents, overrideCents, totalCents, paidCents, openCents, status };
+        };
+
+        const currentStmt = getStatement(curYM);
+        const nextStmt = getStatement(addMonthsYM(curYM, 1));
+        const futureDebtCents = months12.reduce((sum, ym) => sum + getStatement(ym).openCents, 0);
+        const availableLimitCents = Math.max(0, card.limitCents - futureDebtCents);
+        const bestBuyDay = card.closingDay;
+
+        return {
+          ...card,
+          currentStmt,
+          nextStmt,
+          futureDebtCents,
+          availableLimitCents,
+          bestBuyDay,
+          getStatement
+        };
+      });
+
+      const currentInvoicesTotalCents = cardSummaries.reduce((s, c) => s + c.currentStmt.openCents, 0);
+      const totalCardDebtCents = cardSummaries.reduce((s, c) => s + c.futureDebtCents, 0);
+
+      const pendingDebitRecurringCents = state.recurring
+        .filter(r => r.active && r.method === 'debit')
+        .reduce((s, r) => s + r.amountCents, 0);
+
+      const monthlyProvisionsCents = state.provisions.reduce((s, p) => s + (p.monthlyCents || 0), 0);
+      const plannedReserveCents = state.emergencyGoal.monthlyPlannedCents || 0;
+      const safetyMarginCents = state.settings.safetyMarginCents || 0;
+
+      const committedCents = currentInvoicesTotalCents + pendingDebitRecurringCents;
+      const reservedCents = monthlyProvisionsCents + plannedReserveCents + safetyMarginCents;
+      const realAvailableCents = bankBalanceCents - committedCents - reservedCents;
+
+      const today = new Date();
+      const payday = state.settings.payday || 5;
+      let nextPayDate = new Date(today.getFullYear(), today.getMonth(), payday);
+      if (today.getDate() >= payday) {
+        nextPayDate = new Date(today.getFullYear(), today.getMonth() + 1, payday);
+      }
+      const daysUntilPayday = Math.max(1, Math.ceil((nextPayDate - today) / 86400000));
+      const dailyAvailableCents = Math.floor(realAvailableCents / daysUntilPayday);
+
+      const categoryUsage = state.categories.map(cat => {
+        const spentDebit = state.transactions
+          .filter(t => t.kind === 'expense' && t.method === 'debit' && ymKey(t.date) === curYM && t.categoryId === cat.id)
+          .reduce((s, t) => s + t.amountCents, 0);
+        const spentCredit = installmentsList
+          .filter(it => it.ym === curYM && it.categoryId === cat.id)
+          .reduce((s, it) => s + it.amountCents, 0);
+        const recCredit = state.recurring
+          .filter(r => r.active && r.method === 'credit' && r.categoryId === cat.id)
+          .reduce((s, r) => s + r.amountCents, 0);
+        const usedCents = spentDebit + spentCredit + recCredit;
+        const pct = cat.budgetCents > 0 ? Math.round((usedCents / cat.budgetCents) * 100) : 0;
+        return { ...cat, usedCents, remainingCents: cat.budgetCents - usedCents, pct };
+      });
+
+      let runningBalance = bankBalanceCents;
+      const projection12M = months12.map((ym, idx) => {
+        const incomeCents = idx === 0 ? 0 : (state.settings.netSalaryCents || 0);
+        const cardsCents = cardSummaries.reduce((s, c) => s + c.getStatement(ym).openCents, 0);
+        const debitRecCents = state.recurring
+          .filter(r => r.active && r.method === 'debit')
+          .reduce((s, r) => s + r.amountCents, 0);
+        const reserveAndProv = idx === 0 ? 0 : (monthlyProvisionsCents + plannedReserveCents);
+        const totalOutCents = cardsCents + debitRecCents + reserveAndProv;
+        const netCents = incomeCents - totalOutCents;
+        runningBalance += netCents;
+        const salaryBase = state.settings.netSalaryCents || 1;
+        const commitmentPct = Math.round(((cardsCents + debitRecCents) / salaryBase) * 100);
+
+        return {
+          ym,
+          label: formatYM(ym),
+          incomeCents,
+          cardsCents,
+          debitRecCents,
+          reserveAndProv,
+          totalOutCents,
+          netCents,
+          accumulatedCents: runningBalance,
+          commitmentPct
+        };
+      });
+
+      const essentialMonthlyCents = state.categories
+        .filter(c => c.type === 'essential')
+        .reduce((s, c) => s + (c.budgetCents || 0), 0) || 250000;
+      const emergencyTargetCents = essentialMonthlyCents * (state.emergencyGoal.targetMonths || 6);
+      const emergencyCurrentCents = state.emergencyGoal.currentCents || 0;
+      const emergencyPct = emergencyTargetCents > 0 ? Math.min(100, Math.round((emergencyCurrentCents / emergencyTargetCents) * 100)) : 0;
+      const monthsCovered = essentialMonthlyCents > 0 ? (emergencyCurrentCents / essentialMonthlyCents).toFixed(1) : '0.0';
+
+      return {
+        curYM,
+        months12,
+        bankBalanceCents,
+        committedCents,
+        reservedCents,
+        realAvailableCents,
+        dailyAvailableCents,
+        daysUntilPayday,
+        currentInvoicesTotalCents,
+        totalCardDebtCents,
+        pendingDebitRecurringCents,
+        monthlyProvisionsCents,
+        plannedReserveCents,
+        safetyMarginCents,
+        cardSummaries,
+        installmentsList,
+        categoryUsage,
+        projection12M,
+        essentialMonthlyCents,
+        emergencyTargetCents,
+        emergencyCurrentCents,
+        emergencyPct,
+        monthsCovered
+      };
+    }
+
+    function parseNaturalTransaction(text, state) {
+      const clean = text.trim();
+      if (!clean) return null;
+      const lower = clean.toLowerCase();
+
+      const amountMatch = lower.match(/(?:r\$\s*)?(\d+(?:[.,]\d{1,2})?)/);
+      const amountCents = amountMatch ? toCents(amountMatch[1]) : 0;
+
+      const instMatch = lower.match(/(\d+)\s*(?:x|vezes|parcelas)/);
+      const installmentsTotal = instMatch ? Math.max(1, parseInt(instMatch[1], 10)) : 1;
+
+      const isIncome = /(sal[aá]rio|recebi|pix recebido|renda|pagamento recebido)/.test(lower);
+      const isCredit = installmentsTotal > 1 || /(cr[eé]dito|cart[aã]o|fatura|nubank|ita[uú]|inter|santander|bradesco|c6)/.test(lower);
+
+      let matchedCard = state.cards[0] || null;
+      for (const c of state.cards) {
+        if (lower.includes(c.name.toLowerCase()) || lower.includes((c.bank || '').toLowerCase())) {
+          matchedCard = c;
+          break;
+        }
+      }
+
+      let categoryId = 'outros';
+      if (/(mercado|supermercado|ifood|restaurante|almo[cç]o|jantar|caf[eé]|padaria)/.test(lower)) categoryId = 'alimentacao';
+      else if (/(uber|99|gasolina|combust[ií]vel|metr[oô]|[oô]nibus|estacionamento)/.test(lower)) categoryId = 'transporte';
+      else if (/(vet|veterin[aá]rio|ra[cç][aã]o|pet|banho e tosa)/.test(lower)) categoryId = 'pets';
+      else if (/(farm[aá]cia|m[eé]dico|exame|dentista|rem[eé]dio)/.test(lower)) categoryId = 'saude';
+      else if (/(aluguel|condom[ií]nio|luz|energia|[aá]gua|internet)/.test(lower)) categoryId = 'moradia';
+      else if (/(fone|celular|notebook|cabo|teclado|mouse|eletr[oô]nico)/.test(lower)) categoryId = 'tecnologia';
+      else if (/(cinema|show|viagem|bar|lazer|jogo)/.test(lower)) categoryId = 'lazer';
+      else if (/(roupa|t[eê]nis|shopping|loja|comprei)/.test(lower)) categoryId = 'compras';
+
+      const description = clean
+        .replace(/(?:r\$\s*)?\d+(?:[.,]\d{1,2})?/gi, '')
+        .replace(/\b(gastei|comprei|paguei|recebi|reais|real|no|na|em|de|hoje|cr[eé]dito|d[eé]bito)\b/gi, '')
+        .replace(/\d+\s*(?:x|vezes|parcelas)/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim() || (isIncome ? 'Receita' : 'Despesa');
+
+      return {
+        kind: isIncome ? 'income' : 'expense',
+        description: description.charAt(0).toUpperCase() + description.slice(1),
+        amountCents,
+        date: todayISO(),
+        categoryId,
+        method: isIncome ? 'debit' : (isCredit && matchedCard ? 'credit' : 'debit'),
+        cardId: matchedCard ? matchedCard.id : '',
+        accountId: state.accounts[0]?.id || 'acc-1',
+        installmentsTotal
+      };
+    }
+
+    function App() {
+      const STORAGE_KEY = 'personal_finance_os_forest_v2';
+      const [state, setState] = useState(() => {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) return JSON.parse(saved);
+        } catch (e) {}
+        return createDemoState();
+      });
+
+      const [activeTab, setActiveTab] = useState('dashboard');
+      const [syncStatus, setSyncStatus] = useState('idle');
+      const [syncMsg, setSyncMsg] = useState('');
+      const [showSimulator, setShowSimulator] = useState(false);
+      const [showBreakdown, setShowBreakdown] = useState(false);
+
+      const isRemotePullRef = useRef(false);
+      const syncTimerRef = useRef(null);
+
+      useEffect(() => {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }, [state]);
+
+      useEffect(() => {
+        if (state.settings.autoSync && state.settings.sheetsUrl) {
+          pullFromSheets(state.settings.sheetsUrl, true);
+        }
+      }, []);
+
+      useEffect(() => {
+        if (!state.settings.autoSync || !state.settings.sheetsUrl) return;
+        if (isRemotePullRef.current) {
+          isRemotePullRef.current = false;
+          return;
+        }
+        clearTimeout(syncTimerRef.current);
+        syncTimerRef.current = setTimeout(() => {
+          pushToSheets(state.settings.sheetsUrl, state, true);
+        }, 1500);
+        return () => clearTimeout(syncTimerRef.current);
+      }, [state]);
+
+      async function pushToSheets(url, payloadState, silent = false) {
+        if (!url) return;
+        setSyncStatus('syncing');
+        if (!silent) setSyncMsg('Enviando para Google Sheets...');
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ ...payloadState, updatedAt: Date.now() })
+          });
+          setSyncStatus('ok');
+          setSyncMsg(`Sincronizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`);
+        } catch (err) {
+          setSyncStatus('error');
+          setSyncMsg('Erro ao enviar para planilha');
+        }
+      }
+
+      async function pullFromSheets(url, silent = false) {
+        if (!url) return;
+        setSyncStatus('syncing');
+        if (!silent) setSyncMsg('Buscando dados da planilha...');
+        try {
+          const res = await fetch(url);
+          const remote = await res.json();
+          if (remote && remote.version && remote.settings) {
+            isRemotePullRef.current = true;
+            setState(prev => ({
+              ...remote,
+              settings: {
+                ...remote.settings,
+                sheetsUrl: url,
+                autoSync: prev.settings.autoSync
+              }
+            }));
+            setSyncStatus('ok');
+            setSyncMsg(`Atualizado às ${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`);
+          } else {
+            setSyncStatus('ok');
+            setSyncMsg('Planilha vazia (pronta para Push)');
+          }
+        } catch (err) {
+          setSyncStatus('error');
+          setSyncMsg('Falha ao ler Google Sheets');
+        }
+      }
+
+      const model = useMemo(() => computeFinancialModel(state), [state]);
+
+      const updateState = (updater) => {
+        setState(prev => {
+          const next = typeof updater === 'function' ? updater(prev) : updater;
+          return { ...next, updatedAt: Date.now() };
+        });
+      };
+
+      const navItems = [
+        { id: 'dashboard', label: 'Início', icon: 'home' },
+        { id: 'transactions', label: 'Transações', icon: 'list' },
+        { id: 'cards', label: 'Cartões', icon: 'card' },
+        { id: 'planning', label: 'Planejamento', icon: 'calendar' },
+        { id: 'budget', label: 'Orçamento', icon: 'pie' },
+        { id: 'wishlist', label: 'Wishlist', icon: 'heart' },
+        { id: 'goals', label: 'Metas & Reserva', icon: 'shield' },
+        { id: 'cfo', label: 'Personal CFO', icon: 'brain' },
+        { id: 'settings', label: 'Configurações', icon: 'settings' }
+      ];
+
+      return (
+        <div className="min-h-screen flex flex-col md:flex-row bg-[#F4F1E8] text-[#14291F]">
+          <aside className="hidden md:flex md:w-64 md:flex-col bg-[#14291F] text-[#F4F1E8] p-5 shrink-0 justify-between">
+            <div>
+              <div className="flex items-center gap-2.5 mb-6">
+                <div className="w-8 h-8 rounded-lg bg-[#84977B] flex items-center justify-center text-[#14291F] font-bold">F</div>
+                <div>
+                  <h1 className="font-semibold text-base tracking-tight">Personal Finance OS</h1>
+                  <p className="text-[11px] text-[#C7CFBC]">Forest Premium CFO</p>
+                </div>
+              </div>
+
+              <button
+                onClick={() => setShowSimulator(true)}
+                className="w-full mb-5 py-2.5 px-3 rounded-xl bg-[#344E41] hover:bg-[#84977B] hover:text-[#14291F] text-[#F4F1E8] text-xs font-medium flex items-center justify-center gap-2 transition"
+              >
+                <Icon className="w-4 h-4" name="calc" />
+                Simular Nova Compra
+              </button>
+
+              <nav className="space-y-1">
+                {navItems.map(item => (
+                  <button
+                    key={item.id}
+                    onClick={() => setActiveTab(item.id)}
+                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition ${
+                      activeTab === item.id
+                        ? 'bg-[#84977B] text-[#14291F] font-semibold'
+                        : 'text-[#C7CFBC] hover:bg-[#344E41]/60 hover:text-white'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" name={item.icon} />
+                    {item.label}
+                  </button>
+                ))}
+              </nav>
+            </div>
+
+            <div className="pt-4 border-t border-[#344E41] text-xs text-[#C7CFBC] space-y-2">
+              {state.settings.sheetsUrl ? (
+                <div className="flex items-center gap-2">
+                  <span className={`w-2 h-2 rounded-full ${syncStatus === 'error' ? 'bg-red-400' : syncStatus === 'syncing' ? 'bg-amber-300 animate-pulse' : 'bg-emerald-400'}`} />
+                  <span className="truncate">{syncMsg || 'Sheets conectado'}</span>
+                </div>
+              ) : (
+                <div className="flex items-center gap-2 opacity-80">
+                  <span className="w-2 h-2 rounded-full bg-[#84977B]" />
+                  <span>Armazenamento Local</span>
+                </div>
+              )}
+            </div>
+          </aside>
+
+          <main className="flex-1 pb-24 md:pb-8 overflow-y-auto">
+            {state.isDemo && (
+              <div className="bg-[#344E41] text-[#F4F1E8] px-4 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2">
+                <span>Você está visualizando <strong>Dados de Demonstração</strong> isolados.</span>
+                <button
+                  onClick={() => {
+                    setState(createEmptyState());
+                    setActiveTab('settings');
+                  }}
+                  className="bg-[#F4F1E8] text-[#14291F] font-semibold px-3 py-1 rounded-lg hover:bg-[#C7CFBC] transition"
+                >
+                  Zerar Demo e Começar com Meus Dados
+                </button>
+              </div>
+            )}
+
+            <header className="md:hidden bg-[#14291F] text-[#F4F1E8] px-4 py-3 flex items-center justify-between sticky top-0 z-20">
+              <div className="flex items-center gap-2">
+                <span className="font-semibold text-sm">Personal Finance OS</span>
+                {state.settings.sheetsUrl && (
+                  <span className={`w-2 h-2 rounded-full ${syncStatus === 'error' ? 'bg-red-400' : 'bg-emerald-400'}`} />
+                )}
+              </div>
+              <button
+                onClick={() => setShowSimulator(true)}
+                className="bg-[#344E41] text-xs px-2.5 py-1.5 rounded-lg flex items-center gap-1.5"
+              >
+                <Icon className="w-3.5 h-3.5" name="calc" /> Simular
+              </button>
+            </header>
+
+            <div className="max-w-6xl mx-auto p-4 md:p-8 space-y-6">
+              {activeTab === 'dashboard' && (
+                <DashboardView
+                  model={model}
+                  state={state}
+                  onNavigate={setActiveTab}
+                  onOpenBreakdown={() => setShowBreakdown(true)}
+                  onOpenSimulator={() => setShowSimulator(true)}
+                />
+              )}
+              {activeTab === 'transactions' && (
+                <TransactionsView state={state} updateState={updateState} />
+              )}
+              {activeTab === 'cards' && (
+                <CreditCardsView model={model} state={state} updateState={updateState} />
+              )}
+              {activeTab === 'planning' && (
+                <PlanningView model={model} />
+              )}
+              {activeTab === 'budget' && (
+                <BudgetView model={model} state={state} updateState={updateState} />
+              )}
+              {activeTab === 'wishlist' && (
+                <WishlistView
+                  model={model}
+                  state={state}
+                  updateState={updateState}
+                  onOpenSimulator={() => setShowSimulator(true)}
+                />
+              )}
+              {activeTab === 'goals' && (
+                <GoalsView model={model} state={state} updateState={updateState} />
+              )}
+              {activeTab === 'cfo' && (
+                <PersonalCFOView model={model} state={state} />
+              )}
+              {activeTab === 'settings' && (
+                <SettingsView
+                  state={state}
+                  updateState={updateState}
+                  syncMsg={syncMsg}
+                  syncStatus={syncStatus}
+                  onPush={() => pushToSheets(state.settings.sheetsUrl, state, false)}
+                  onPull={() => pullFromSheets(state.settings.sheetsUrl, false)}
+                />
+              )}
+            </div>
+          </main>
+
+          <nav className="md:hidden fixed bottom-0 inset-x-0 bg-[#14291F] text-[#C7CFBC] flex overflow-x-auto border-t border-[#344E41] z-20">
+            {navItems.map(item => (
+              <button
+                key={item.id}
+                onClick={() => setActiveTab(item.id)}
+                className={`flex-1 min-w-[68px] py-2.5 flex flex-col items-center gap-1 text-[10px] ${
+                  activeTab === item.id ? 'text-[#F4F1E8] bg-[#344E41]' : ''
+                }`}
+              >
+                <Icon className="w-4 h-4" name={item.icon} />
+                <span className="truncate max-w-[62px]">{item.label}</span>
+              </button>
+            ))}
+          </nav>
+
+          {showBreakdown && (
+            <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+              <div className="bg-[#F4F1E8] border border-[#C7CFBC] rounded-2xl max-w-md w-full p-6 space-y-4">
+                <div className="flex justify-between items-center">
+                  <h3 className="font-bold text-lg text-[#14291F]">Composição do Dinheiro Livre</h3>
+                  <button onClick={() => setShowBreakdown(false)} className="text-sm px-2 py-1 rounded bg-[#C7CFBC]/50">Fechar</button>
+                </div>
+                <div className="space-y-2 text-sm">
+                  <div className="flex justify-between py-1.5 border-b border-[#C7CFBC]">
+                    <span>(+) Saldo em Conta Corrente</span>
+                    <span className="font-semibold">{fmt(model.bankBalanceCents)}</span>
+                  </div>
+                  <div className="flex justify-between py-1.5 border-b border-[#C7CFBC] text-red-800">
+                    <span>(-) Faturas do Ciclo Atual</span>
+                    <span>-{fmt(model.currentInvoicesTotalCents)}</span>
+                  </div>
+                  <div className="flex justify-between py-1.5 border-b border-[#C7CFBC] text-red-800">
+                    <span>(-) Contas Recorrentes Débito</span>
+                    <span>-{fmt(model.pendingDebitRecurringCents)}</span>
+                  </div>
+                  <div className="flex justify-between py-1.5 border-b border-[#C7CFBC] text-[#344E41]">
+                    <span>(-) Provisões & Aporte Reserva</span>
+                    <span>-{fmt(model.monthlyProvisionsCents + model.plannedReserveCents)}</span>
+                  </div>
+                  <div className="flex justify-between py-1.5 border-b border-[#C7CFBC] text-[#344E41]">
+                    <span>(-) Margem de Segurança</span>
+                    <span>-{fmt(model.safetyMarginCents)}</span>
+                  </div>
+                  <div className="flex justify-between pt-2 text-base font-bold text-[#14291F]">
+                    <span>(=) Disponível Real para Gastar</span>
+                    <span>{fmt(model.realAvailableCents)}</span>
+                  </div>
+                </div>
+                <p className="text-xs text-[#344E41] bg-[#C7CFBC]/40 p-3 rounded-xl">
+                  Nota: Limite de cartão de crédito nunca é somado ao saldo disponível. Dividido pelos próximos {model.daysUntilPayday} dias até o salário, seu ritmo seguro é <strong>{fmt(model.dailyAvailableCents)}/dia</strong>.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {showSimulator && (
+            <SimulatorModal model={model} state={state} onClose={() => setShowSimulator(false)} />
+          )}
+        </div>
+      );
+    }
+
+    function DashboardView({ state, model, onNavigate, onOpenBreakdown, onOpenSimulator }) {
+      const salary = state.settings.netSalaryCents || 1;
+      const commitmentPct = Math.round((model.committedCents / salary) * 100);
+
+      return (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-2xl font-bold text-[#14291F]">Visão Executiva</h2>
+              <p className="text-sm text-[#344E41]">Controle real de fluxo, faturas e capacidade de consumo</p>
+            </div>
+            <div className="flex gap-2">
+              <button onClick={() => onNavigate('transactions')} className="px-3.5 py-2 rounded-xl bg-[#344E41] text-[#F4F1E8] text-xs font-medium hover:bg-[#14291F]">
+                + Novo Lançamento
+              </button>
+              <button onClick={onOpenSimulator} className="px-3.5 py-2 rounded-xl bg-[#C7CFBC] text-[#14291F] text-xs font-medium hover:bg-[#84977B]">
+                Simular Compra
+              </button>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div onClick={onOpenBreakdown} className="cursor-pointer bg-[#14291F] text-[#F4F1E8] p-5 rounded-2xl shadow-sm hover:ring-2 ring-[#84977B] transition">
+              <p className="text-xs text-[#C7CFBC]">Disponível Real até o Salário</p>
+              <p className={`text-2xl font-bold mt-1 ${model.realAvailableCents < 0 ? 'text-red-300' : 'text-[#F4F1E8]'}`}>
+                {fmt(model.realAvailableCents)}
+              </p>
+              <p className="text-xs text-[#84977B] mt-2">
+                {fmt(model.dailyAvailableCents)}/dia ({model.daysUntilPayday}d) · Ver cálculo
+              </p>
+            </div>
+
+            <div className="bg-white/80 border border-[#C7CFBC] p-5 rounded-2xl">
+              <p className="text-xs text-[#344E41]">Saldo Bancário Líquido</p>
+              <p className="text-2xl font-bold mt-1 text-[#14291F]">{fmt(model.bankBalanceCents)}</p>
+              <p className="text-xs text-[#84977B] mt-2">Reservado/Provisões: {fmt(model.reservedCents)}</p>
+            </div>
+
+            <div onClick={() => onNavigate('cards')} className="cursor-pointer bg-white/80 border border-[#C7CFBC] p-5 rounded-2xl hover:border-[#344E41]">
+              <p className="text-xs text-[#344E41]">Faturas do Ciclo Atual</p>
+              <p className="text-2xl font-bold mt-1 text-[#14291F]">{fmt(model.currentInvoicesTotalCents)}</p>
+              <p className="text-xs text-[#84977B] mt-2">Dívida futura total: {fmt(model.totalCardDebtCents)}</p>
+            </div>
+
+            <div onClick={() => onNavigate('goals')} className="cursor-pointer bg-white/80 border border-[#C7CFBC] p-5 rounded-2xl hover:border-[#344E41]">
+              <p className="text-xs text-[#344E41]">Reserva de Emergência</p>
+              <p className="text-2xl font-bold mt-1 text-[#14291F]">{model.emergencyPct}%</p>
+              <p className="text-xs text-[#84977B] mt-2">{fmt(model.emergencyCurrentCents)} ({model.monthsCovered} meses)</p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-white/80 border border-[#C7CFBC] rounded-2xl p-5 space-y-4">
+              <div className="flex justify-between items-center">
+                <h3 className="font-semibold text-base">Próximas Faturas por Cartão</h3>
+                <span className="text-xs px-2.5 py-1 rounded-full bg-[#C7CFBC]/50 text-[#14291F]">
+                  Renda comprometida: {commitmentPct}%
+                </span>
+              </div>
+              {model.cardSummaries.length === 0 ? (
+                <p className="text-sm text-[#344E41]">Nenhum cartão cadastrado ainda. Adicione na aba Cartões.</p>
+              ) : (
+                <div className="space-y-3">
+                  {model.cardSummaries.map(card => (
+                    <div key={card.id} className="p-3.5 rounded-xl bg-[#F4F1E8] border border-[#C7CFBC] flex justify-between items-center">
+                      <div>
+                        <p className="font-semibold text-sm">{card.name}</p>
+                        <p className="text-xs text-[#344E41]">Fecha dia {card.closingDay} · Vence dia {card.dueDay}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold text-sm">{fmt(card.currentStmt.openCents)}</p>
+                        <p className="text-[11px] text-[#84977B]">Próx: {fmt(card.nextStmt.openCents)}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="bg-white/80 border border-[#C7CFBC] rounded-2xl p-5 space-y-4">
+              <div className="flex justify-between items-center">
+                <h3 className="font-semibold text-base">Orçamento do Mês (Top Categorias)</h3>
+                <button onClick={() => onNavigate('budget')} className="text-xs text-[#344E41] underline">Ver todos</button>
+              </div>
+              <div className="space-y-3">
+                {model.categoryUsage.filter(c => c.usedCents > 0 || c.type === 'essential').slice(0, 5).map(cat => (
+                  <div key={cat.id} className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="font-medium">{cat.name}</span>
+                      <span>{fmt(cat.usedCents)} / {fmt(cat.budgetCents)} ({cat.pct}%)</span>
+                    </div>
+                    <div className="w-full h-2 bg-[#C7CFBC]/50 rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${cat.pct > 100 ? 'bg-red-700' : cat.pct > 80 ? 'bg-amber-600' : 'bg-[#344E41]'}`}
+                        style={{ width: `${Math.min(100, cat.pct)}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function TransactionsView({ state, updateState }) {
+      const [nlInput, setNlInput] = useState('');
+      const [draft, setDraft] = useState(null);
+      const [form, setForm] = useState({
+        kind: 'expense',
+        description: '',
+        amount: '',
+        date: todayISO(),
+        categoryId: 'alimentacao',
+        method: 'debit',
+        cardId: state.cards[0]?.id || '',
+        installmentsTotal: 1
+      });
+
+      const handleParse = (e) => {
+        e.preventDefault();
+        const parsed = parseNaturalTransaction(nlInput, state);
+        if (parsed) setDraft(parsed);
+      };
+
+      const saveTransaction = (txData) => {
+        if (!txData.amountCents || txData.amountCents <= 0) return;
+        const card = state.cards.find(c => c.id === txData.cardId);
+        const newTx = {
+          ...txData,
+          id: `tx-${Date.now()}`,
+          firstStatementYM: txData.method === 'credit' && card
+            ? resolveStatementYM(txData.date, card.closingDay)
+            : undefined
+        };
+        updateState(prev => ({
+          ...prev,
+          transactions: [newTx, ...prev.transactions]
+        }));
+      };
+
+      const handleManualSubmit = (e) => {
+        e.preventDefault();
+        saveTransaction({
+          ...form,
+          amountCents: toCents(form.amount),
+          installmentsTotal: Number(form.installmentsTotal) || 1
+        });
+        setForm(prev => ({ ...prev, description: '', amount: '', installmentsTotal: 1 }));
+      };
+
+      return (
+        <div className="space-y-6">
+          <h2 className="text-2xl font-bold">Transações & Registro Inteligente</h2>
+
+          <div className="bg-[#14291F] text-[#F4F1E8] p-5 rounded-2xl space-y-3">
+            <label className="text-xs text-[#C7CFBC] block">
+              Registro Inteligente (ex.: "Comprei um fone de 600 reais em 6x no Nubank" ou "Gastei 85 no mercado no débito")
+            </label>
+            <form onSubmit={handleParse} className="flex gap-2">
+              <input
+                type="text"
+                value={nlInput}
+                onChange={e => setNlInput(e.target.value)}
+                placeholder="Digite seu lançamento em português..."
+                className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#344E41] text-[#F4F1E8] placeholder-[#C7CFBC]/60 text-sm focus:outline-none"
+              />
+              <button type="submit" className="px-4 py-2.5 rounded-xl bg-[#84977B] text-[#14291F] font-semibold text-sm">
+                Interpretar
+              </button>
+            </form>
+
+            {draft && (
+              <div className="bg-[#344E41] p-4 rounded-xl space-y-3 text-xs">
+                <p className="font-semibold text-sm">Confirme os dados interpretados antes de lançar:</p>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                  <div>
+                    <span className="text-[#C7CFBC]">Descrição:</span>
+                    <input
+                      value={draft.description}
+                      onChange={e => setDraft({ ...draft, description: e.target.value })}
+                      className="w-full mt-1 px-2 py-1 rounded bg-[#14291F] text-white"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#C7CFBC]">Valor (R$):</span>
+                    <input
+                      type="number"
+                      step="0.01"
+                      value={(draft.amountCents / 100).toFixed(2)}
+                      onChange={e => setDraft({ ...draft, amountCents: toCents(e.target.value) })}
+                      className="w-full mt-1 px-2 py-1 rounded bg-[#14291F] text-white"
+                    />
+                  </div>
+                  <div>
+                    <span className="text-[#C7CFBC]">Forma:</span>
+                    <select
+                      value={draft.method}
+                      onChange={e => setDraft({ ...draft, method: e.target.value })}
+                      className="w-full mt-1 px-2 py-1 rounded bg-[#14291F] text-white"
+                    >
+                      <option value="debit">Débito / PIX</option>
+                      <option value="credit">Cartão de Crédito</option>
+                    </select>
+                  </div>
+                  <div>
+                    <span className="text-[#C7CFBC]">Parcelas:</span>
+                    <input
+                      type="number"
+                      min="1"
+                      max="36"
+                      value={draft.installmentsTotal}
+                      onChange={e => setDraft({ ...draft, installmentsTotal: Number(e.target.value) })}
+                      className="w-full mt-1 px-2 py-1 rounded bg-[#14291F] text-white"
+                    />
+                  </div>
+                </div>
+                <div className="flex gap-2 pt-1">
+                  <button
+                    onClick={() => { saveTransaction(draft); setDraft(null); setNlInput(''); }}
+                    className="px-3.5 py-1.5 rounded-lg bg-[#F4F1E8] text-[#14291F] font-semibold"
+                  >
+                    Confirmar Lançamento
+                  </button>
+                  <button onClick={() => setDraft(null)} className="px-3 py-1.5 rounded-lg bg-black/30">
+                    Cancelar
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <form onSubmit={handleManualSubmit} className="bg-white/80 border border-[#C7CFBC] p-5 rounded-2xl grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+            <div>
+              <label className="text-xs text-[#344E41]">Tipo</label>
+              <select value={form.kind} onChange={e => setForm({ ...form, kind: e.target.value })} className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm">
+                <option value="expense">Despesa</option>
+                <option value="income">Receita</option>
+                <option value="refund">Estorno Cartão</option>
+              </select>
+            </div>
+            <div className="md:col-span-2">
+              <label className="text-xs text-[#344E41]">Descrição</label>
+              <input required value={form.description} onChange={e => setForm({ ...form, description: e.target.value })} placeholder="Ex: Mercado, Uber..." className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm" />
+            </div>
+            <div>
+              <label className="text-xs text-[#344E41]">Valor (R$)</label>
+              <input required type="number" step="0.01" value={form.amount} onChange={e => setForm({ ...form, amount: e.target.value })} placeholder="0,00" className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm" />
+            </div>
+            <div>
+              <label className="text-xs text-[#344E41]">Pagamento</label>
+              <select value={form.method} onChange={e => setForm({ ...form, method: e.target.value })} className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm">
+                <option value="debit">Débito / PIX</option>
+                <option value="credit">Crédito</option>
+              </select>
+            </div>
+            {form.method === 'credit' && (
+              <>
+                <div>
+                  <label className="text-xs text-[#344E41]">Cartão</label>
+                  <select value={form.cardId} onChange={e => setForm({ ...form, cardId: e.target.value })} className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm">
+                    {state.cards.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-xs text-[#344E41]">Parcelas</label>
+                  <input type="number" min="1" max="36" value={form.installmentsTotal} onChange={e => setForm({ ...form, installmentsTotal: e.target.value })} className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm" />
+                </div>
+              </>
+            )}
+            <div>
+              <label className="text-xs text-[#344E41]">Categoria</label>
+              <select value={form.categoryId} onChange={e => setForm({ ...form, categoryId: e.target.value })} className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm">
+                {state.categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
+            <button type="submit" className="px-4 py-2 rounded-xl bg-[#344E41] text-[#F4F1E8] font-semibold text-sm hover:bg-[#14291F]">
+              Salvar
+            </button>
+          </form>
+
+          <div className="bg-white/80 border border-[#C7CFBC] rounded-2xl overflow-hidden">
+            <div className="p-4 border-b border-[#C7CFBC] font-semibold text-sm">Histórico de Lançamentos ({state.transactions.length})</div>
+            <div className="divide-y divide-[#C7CFBC]/60">
+              {state.transactions.map(tx => (
+                <div key={tx.id} className="p-4 flex items-center justify-between gap-3 text-sm">
+                  <div>
+                    <p className="font-medium">{tx.description}</p>
+                    <p className="text-xs text-[#344E41]">
+                      {tx.date} · {tx.method === 'credit' ? `Crédito (${tx.installmentsTotal || 1}x)` : 'Débito/Conta'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className={`font-bold ${tx.kind === 'income' || tx.kind === 'refund' ? 'text-emerald-800' : 'text-[#14291F]'}`}>
+                      {tx.kind === 'income' || tx.kind === 'refund' ? '+' : '-'}{fmt(tx.amountCents)}
+                    </span>
+                    <button
+                      onClick={() => updateState(prev => ({ ...prev, transactions: prev.transactions.filter(t => t.id !== tx.id) }))}
+                      className="text-xs text-red-700 hover:underline"
+                    >
+                      Excluir
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function CreditCardsView({ state, model, updateState }) {
+      const [selectedCardId, setSelectedCardId] = useState(state.cards[0]?.id || '');
+      const [selectedYM, setSelectedYM] = useState(model.curYM);
+      const [newCard, setNewCard] = useState({ name: '', bank: '', limit: '', closingDay: 10, dueDay: 17 });
+      const [editingCard, setEditingCard] = useState(null);
+
+      const activeCard = model.cardSummaries.find(c => c.id === selectedCardId) || model.cardSummaries[0];
+
+      const handleAddCard = (e) => {
+        e.preventDefault();
+        const id = `card-${Date.now()}`;
+        updateState(prev => ({
+          ...prev,
+          cards: [...prev.cards, {
+            id,
+            name: newCard.name,
+            bank: newCard.bank,
+            limitCents: toCents(newCard.limit),
+            closingDay: Number(newCard.closingDay),
+            dueDay: Number(newCard.dueDay),
+            color: '#344E41',
+            active: true
+          }]
+        }));
+        setSelectedCardId(id);
+        setNewCard({ name: '', bank: '', limit: '', closingDay: 10, dueDay: 17 });
+      };
+
+      const startEdit = (card) => {
+        setEditingCard({
+          id: card.id,
+          name: card.name,
+          limit: (card.limitCents / 100).toFixed(2),
+          closingDay: card.closingDay,
+          dueDay: card.dueDay
+        });
+      };
+
+      const saveEdit = (e) => {
+        e.preventDefault();
+        if (!editingCard) return;
+        updateState(prev => ({
+          ...prev,
+          cards: prev.cards.map(c => c.id === editingCard.id ? {
+            ...c,
+            name: editingCard.name,
+            limitCents: toCents(editingCard.limit),
+            closingDay: Number(editingCard.closingDay),
+            dueDay: Number(editingCard.dueDay)
+          } : c)
+        }));
+        setEditingCard(null);
+      };
+
+      const deleteCard = (cardId) => {
+        if (!confirm('Tem certeza que deseja excluir este cartão?')) return;
+        updateState(prev => {
+          const remaining = prev.cards.filter(c => c.id !== cardId);
+          setSelectedCardId(remaining[0]?.id || '');
+          return { ...prev, cards: remaining };
+        });
+        setEditingCard(null);
+      };
+
+      const payInvoice = (card, stmt) => {
+        if (stmt.openCents <= 0) return;
+        updateState(prev => ({
+          ...prev,
+          paidStatements: {
+            ...prev.paidStatements,
+            [stmt.key]: (prev.paidStatements[stmt.key] || 0) + stmt.openCents
+          },
+          transactions: [{
+            id: `tx-pay-${Date.now()}`,
+            kind: 'invoice_payment',
+            description: `Pagamento Fatura ${card.name} (${formatYM(stmt.ym)})`,
+            amountCents: stmt.openCents,
+            date: todayISO(),
+            categoryId: 'outros',
+            method: 'debit',
+            accountId: prev.accounts[0]?.id || 'acc-1'
+          }, ...prev.transactions]
+        }));
+      };
+
+      const prepayInstallment = (txId) => {
+        updateState(prev => ({
+          ...prev,
+          transactions: prev.transactions.map(t =>
+            t.id === txId ? { ...t, prepaidCount: (t.prepaidCount || 0) + 1 } : t
+          )
+        }));
+      };
+
+      return (
+        <div className="space-y-6">
+          <h2 className="text-2xl font-bold">Gestão de Cartões & Faturas</h2>
+
+          <form onSubmit={handleAddCard} className="bg-white/80 border border-[#C7CFBC] p-4 rounded-2xl grid grid-cols-2 md:grid-cols-6 gap-3 items-end">
+            <div className="col-span-2 md:col-span-2">
+              <label className="text-xs text-[#344E41]">Nome do Cartão</label>
+              <input required value={newCard.name} onChange={e => setNewCard({ ...newCard, name: e.target.value })} placeholder="Ex: Nubank, Inter..." className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm" />
+            </div>
+            <div>
+              <label className="text-xs text-[#344E41]">Limite Total (R$)</label>
+              <input required type="number" step="0.01" value={newCard.limit} onChange={e => setNewCard({ ...newCard, limit: e.target.value })} placeholder="5000" className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm" />
+            </div>
+            <div>
+              <label className="text-xs text-[#344E41]">Dia Fechamento</label>
+              <input required type="number" min="1" max="31" value={newCard.closingDay} onChange={e => setNewCard({ ...newCard, closingDay: e.target.value })} className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm" />
+            </div>
+            <div>
+              <label className="text-xs text-[#344E41]">Dia Vencimento</label>
+              <input required type="number" min="1" max="31" value={newCard.dueDay} onChange={e => setNewCard({ ...newCard, dueDay: e.target.value })} className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm" />
+            </div>
+            <button type="submit" className="px-4 py-2 rounded-xl bg-[#344E41] text-[#F4F1E8] font-semibold text-sm">
+              + Adicionar
+            </button>
+          </form>
+
+          {activeCard && (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-2">
+                  {model.cardSummaries.map(c => (
+                    <button
+                      key={c.id}
+                      onClick={() => { setSelectedCardId(c.id); setEditingCard(null); }}
+                      className={`px-4 py-2.5 rounded-xl text-sm font-medium border transition ${
+                        c.id === activeCard.id
+                          ? 'bg-[#14291F] text-[#F4F1E8] border-[#14291F]'
+                          : 'bg-white/80 text-[#14291F] border-[#C7CFBC]'
+                      }`}
+                    >
+                      {c.name} · Aberta: {fmt(c.currentStmt.openCents)}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => startEdit(activeCard)}
+                    className="px-3.5 py-2 rounded-xl bg-[#C7CFBC] text-[#14291F] text-xs font-semibold hover:bg-[#84977B]"
+                  >
+                    Editar Cartão
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteCard(activeCard.id)}
+                    className="px-3.5 py-2 rounded-xl bg-red-100 text-red-800 text-xs font-semibold hover:bg-red-200"
+                  >
+                    Excluir Cartão
+                  </button>
+                </div>
+              </div>
+
+              {editingCard && (
+                <form onSubmit={saveEdit} className="bg-[#14291F] text-[#F4F1E8] p-4 rounded-2xl grid grid-cols-2 md:grid-cols-6 gap-3 items-end">
+                  <div className="col-span-2">
+                    <label className="text-xs text-[#C7CFBC]">Nome do Cartão</label>
+                    <input required value={editingCard.name} onChange={e => setEditingCard({ ...editingCard, name: e.target.value })} className="w-full mt-1 px-3 py-2 rounded-xl bg-[#344E41] text-white text-sm" />
+                  </div>
+                  <div>
+                    <label className="text-xs text-[#C7CFBC]">Limite Total (R$)</label>
+                    <input required type="number" step="0.01" value={editingCard.limit} onChange={e => setEditingCard({ ...editingCard, limit: e.target.value })} className="w-full mt-1 px-3 py-2 rounded-xl bg-[#344E41] text-white text-sm" />
+                  </div>
+                  <div>
+                    <label className="text-xs text-[#C7CFBC]">Fechamento</label>
+                    <input required type="number" min="1" max="31" value={editingCard.closingDay} onChange={e => setEditingCard({ ...editingCard, closingDay: e.target.value })} className="w-full mt-1 px-3 py-2 rounded-xl bg-[#344E41] text-white text-sm" />
+                  </div>
+                  <div>
+                    <label className="text-xs text-[#C7CFBC]">Vencimento</label>
+                    <input required type="number" min="1" max="31" value={editingCard.dueDay} onChange={e => setEditingCard({ ...editingCard, dueDay: e.target.value })} className="w-full mt-1 px-3 py-2 rounded-xl bg-[#344E41] text-white text-sm" />
+                  </div>
+                  <div className="flex gap-2">
+                    <button type="submit" className="flex-1 px-3 py-2 rounded-xl bg-[#84977B] text-[#14291F] font-semibold text-xs">Salvar</button>
+                    <button type="button" onClick={() => setEditingCard(null)} className="px-3 py-2 rounded-xl bg-black/30 text-xs">Cancelar</button>
+                  </div>
+                </form>
+              )}
+
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <div className="bg-white/80 border border-[#C7CFBC] p-4 rounded-2xl">
+                  <p className="text-xs text-[#344E41]">Limite Total / Disponível</p>
+                  <p className="text-lg font-bold mt-1">{fmt(activeCard.availableLimitCents)}</p>
+                  <p className="text-xs text-[#84977B]">de {fmt(activeCard.limitCents)}</p>
+                </div>
+                <div className="bg-white/80 border border-[#C7CFBC] p-4 rounded-2xl">
+                  <p className="text-xs text-[#344E41]">Melhor Dia de Compra</p>
+                  <p className="text-lg font-bold mt-1">Dia {activeCard.bestBuyDay}</p>
+                  <p className="text-xs text-[#84977B]">Vence dia {activeCard.dueDay}</p>
+                </div>
+                <div className="bg-white/80 border border-[#C7CFBC] p-4 rounded-2xl">
+                  <p className="text-xs text-[#344E41]">Comprometido Futuro</p>
+                  <p className="text-lg font-bold mt-1">{fmt(activeCard.futureDebtCents)}</p>
+                  <p className="text-xs text-[#84977B]">Próximos 12 meses</p>
+                </div>
+                <div className="bg-white/80 border border-[#C7CFBC] p-4 rounded-2xl">
+                  <p className="text-xs text-[#344E41]">Fatura Selecionada ({formatYM(selectedYM)})</p>
+                  <p className="text-lg font-bold mt-1">{fmt(activeCard.getStatement(selectedYM).openCents)}</p>
+                  <p className="text-xs text-[#84977B]">Status: {activeCard.getStatement(selectedYM).status}</p>
+                </div>
+              </div>
+
+              <div className="bg-white/80 border border-[#C7CFBC] p-5 rounded-2xl space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-semibold">Fatura por Competência</h3>
+                  <div className="flex flex-wrap gap-1.5">
+                    {model.months12.slice(0, 8).map(ym => (
+                      <button
+                        key={ym}
+                        onClick={() => setSelectedYM(ym)}
+                        className={`px-2.5 py-1 rounded-lg text-xs ${
+                          selectedYM === ym ? 'bg-[#344E41] text-white font-semibold' : 'bg-[#F4F1E8] text-[#14291F]'
+                        }`}
+                      >
+                        {formatYM(ym)}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {(() => {
+                  const stmt = activeCard.getStatement(selectedYM);
+                  return (
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-[#F4F1E8] border border-[#C7CFBC]">
+                        <div>
+                          <p className="text-sm font-semibold">
+                            Total Calculado: {fmt(stmt.calculatedCents)} · Pago: {fmt(stmt.paidCents)} · Em aberto: {fmt(stmt.openCents)}
+                          </p>
+                          <p className="text-xs text-[#344E41]">O pagamento reduz o saldo bancário sem duplicar despesas de consumo.</p>
+                        </div>
+                        <div className="flex gap-2">
+                          {stmt.openCents > 0 && (
+                            <button
+                              onClick={() => payInvoice(activeCard, stmt)}
+                              className="px-3.5 py-2 rounded-xl bg-[#14291F] text-[#F4F1E8] text-xs font-semibold"
+                            >
+                              Registrar Pagamento ({fmt(stmt.openCents)})
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="divide-y divide-[#C7CFBC]/50">
+                        {stmt.items.length === 0 ? (
+                          <p className="text-sm text-[#344E41] py-3">Nenhuma compra ou parcela nesta competência.</p>
+                        ) : stmt.items.map(it => (
+                          <div key={it.id} className="py-2.5 flex items-center justify-between text-sm">
+                            <div>
+                              <p className="font-medium">{it.description}</p>
+                              <p className="text-xs text-[#84977B]">{it.date}</p>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              <span className="font-semibold">{fmt(it.amountCents)}</span>
+                              {it.partsTotal > 1 && (
+                                <button
+                                  onClick={() => prepayInstallment(it.txId)}
+                                  className="text-xs px-2 py-1 rounded bg-[#C7CFBC]/60 hover:bg-[#84977B] text-[#14291F]"
+                                >
+                                  Antecipar 1 parcela
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+            </>
+          )}
+        </div>
+      );
+    }
+
+    function PlanningView({ model }) {
+      const [extraShockCents, setExtraShockCents] = useState(0);
+
+      return (
+        <div className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-2xl font-bold">Planejamento Financeiro de 12 Meses</h2>
+              <p className="text-sm text-[#344E41]">Projeção de faturas futuras, recorrências e saldo acumulado</p>
+            </div>
+            <div className="flex items-center gap-2 bg-white/80 border border-[#C7CFBC] px-3 py-2 rounded-xl text-xs">
+              <span>Simular imprevisto no próximo mês (R$):</span>
+              <input
+                type="number"
+                placeholder="0"
+                onChange={e => setExtraShockCents(toCents(e.target.value))}
+                className="w-24 px-2 py-1 rounded border border-[#C7CFBC] bg-[#F4F1E8]"
+              />
+            </div>
+          </div>
+
+          <div className="bg-white/80 border border-[#C7CFBC] rounded-2xl overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead className="bg-[#14291F] text-[#F4F1E8] text-xs">
+                <tr>
+                  <th className="p-3.5">Mês</th>
+                  <th className="p-3.5">Receita Prevista</th>
+                  <th className="p-3.5">Faturas Cartões</th>
+                  <th className="p-3.5">Débito Fixo</th>
+                  <th className="p-3.5">Reserva/Prov.</th>
+                  <th className="p-3.5">Comprometido</th>
+                  <th className="p-3.5">Saldo Acumulado</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#C7CFBC]">
+                {model.projection12M.map((row, idx) => {
+                  const shock = idx === 1 ? extraShockCents : 0;
+                  const adjustedAcc = row.accumulatedCents - (idx >= 1 ? extraShockCents : 0);
+                  return (
+                    <tr key={row.ym} className="hover:bg-[#F4F1E8]/60">
+                      <td className="p-3.5 font-semibold">{row.label}</td>
+                      <td className="p-3.5 text-emerald-800">{idx === 0 ? 'Ciclo atual' : fmt(row.incomeCents)}</td>
+                      <td className="p-3.5">{fmt(row.cardsCents)}</td>
+                      <td className="p-3.5">{fmt(row.debitRecCents)}</td>
+                      <td className="p-3.5">{fmt(row.reserveAndProv)}</td>
+                      <td className="p-3.5">
+                        <span className={`px-2 py-0.5 rounded text-xs font-medium ${row.commitmentPct > 75 ? 'bg-red-100 text-red-800' : 'bg-[#C7CFBC]/50'}`}>
+                          {row.commitmentPct}%
+                        </span>
+                      </td>
+                      <td className={`p-3.5 font-bold ${adjustedAcc < 0 ? 'text-red-700' : 'text-[#14291F]'}`}>
+                        {fmt(adjustedAcc)} {shock > 0 && <span className="text-xs font-normal text-red-700">(-{fmt(shock)})</span>}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      );
+    }
+
+    function BudgetView({ state, model, updateState }) {
+      const updateCategoryBudget = (catId, cents) => {
+        updateState(prev => ({
+          ...prev,
+          categories: prev.categories.map(c => c.id === catId ? { ...c, budgetCents: cents } : c)
+        }));
+      };
+
+      return (
+        <div className="space-y-6">
+          <div>
+            <h2 className="text-2xl font-bold">Orçamento Adaptativo</h2>
+            <p className="text-sm text-[#344E41]">Separação entre despesas essenciais (base da reserva) e gastos discricionários</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {model.categoryUsage.map(cat => (
+              <div key={cat.id} className="bg-white/80 border border-[#C7CFBC] p-4 rounded-2xl space-y-2.5">
+                <div className="flex justify-between items-center">
+                  <div>
+                    <span className="font-semibold text-sm">{cat.name}</span>
+                    <span className="ml-2 text-[10px] px-2 py-0.5 rounded-full bg-[#F4F1E8] border border-[#C7CFBC]">
+                      {cat.type === 'essential' ? 'Essencial' : 'Discricionário'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 text-xs">
+                    <span>Teto R$:</span>
+                    <input
+                      type="number"
+                      value={Math.round(cat.budgetCents / 100)}
+                      onChange={e => updateCategoryBudget(cat.id, toCents(e.target.value))}
+                      className="w-20 px-2 py-1 rounded border border-[#C7CFBC] bg-[#F4F1E8] text-right font-semibold"
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-between text-xs text-[#344E41]">
+                  <span>Gasto no mês: <strong>{fmt(cat.usedCents)}</strong></span>
+                  <span>Restante: <strong>{fmt(cat.remainingCents)}</strong></span>
+                </div>
+                <div className="w-full h-2.5 bg-[#C7CFBC]/50 rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full ${cat.pct > 100 ? 'bg-red-700' : cat.pct > 80 ? 'bg-amber-600' : 'bg-[#344E41]'}`}
+                    style={{ width: `${Math.min(100, cat.pct)}%` }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function WishlistView({ state, model, updateState, onOpenSimulator }) {
+      const [item, setItem] = useState({ name: '', price: '', categoryId: 'compras', installments: 1, cardId: state.cards[0]?.id || '', notes: '' });
+
+      const addWish = (e) => {
+        e.preventDefault();
+        updateState(prev => ({
+          ...prev,
+          wishlist: [{
+            id: `w-${Date.now()}`,
+            name: item.name,
+            priceCents: toCents(item.price),
+            categoryId: item.categoryId,
+            priority: 'Média',
+            installments: Number(item.installments) || 1,
+            cardId: item.cardId,
+            createdAt: todayISO(),
+            status: 'Em avaliação',
+            notes: item.notes
+          }, ...prev.wishlist]
+        }));
+        setItem({ name: '', price: '', categoryId: 'compras', installments: 1, cardId: state.cards[0]?.id || '', notes: '' });
+      };
+
+      const evaluateViability = (w) => {
+        const monthlyPart = Math.ceil(w.priceCents / Math.max(1, w.installments));
+        if (model.realAvailableCents <= 0) return { label: 'Não recomendada agora', color: 'bg-red-100 text-red-800', reason: 'Disponibilidade real negativa no ciclo atual.' };
+        if (w.installments === 1 && w.priceCents <= model.realAvailableCents * 0.6) return { label: 'Viável agora', color: 'bg-emerald-100 text-emerald-900', reason: 'Cabe à vista sem comprometer sua margem de segurança.' };
+        if (monthlyPart <= model.realAvailableCents * 0.35) return { label: 'Viável com ajustes', color: 'bg-amber-100 text-amber-900', reason: `Parcela de ${fmt(monthlyPart)}/mês cabe, mas exige atenção ao orçamento.` };
+        return { label: 'Melhor aguardar', color: 'bg-orange-100 text-orange-900', reason: 'Impacto elevado nas próximas faturas.' };
+      };
+
+      const convertToPurchase = (w) => {
+        const card = state.cards.find(c => c.id === w.cardId);
+        updateState(prev => ({
+          ...prev,
+          wishlist: prev.wishlist.filter(x => x.id !== w.id),
+          transactions: [{
+            id: `tx-w-${Date.now()}`,
+            kind: 'expense',
+            description: w.name,
+            amountCents: w.priceCents,
+            date: todayISO(),
+            categoryId: w.categoryId,
+            method: card ? 'credit' : 'debit',
+            cardId: card ? card.id : '',
+            accountId: prev.accounts[0]?.id || 'acc-1',
+            installmentsTotal: w.installments || 1,
+            firstStatementYM: card ? resolveStatementYM(todayISO(), card.closingDay) : undefined
+          }, ...prev.transactions]
+        }));
+      };
+
+      const giveUpItem = (w) => {
+        updateState(prev => ({
+          ...prev,
+          wishlist: prev.wishlist.filter(x => x.id !== w.id),
+          avoidedSavingsCents: (prev.avoidedSavingsCents || 0) + w.priceCents
+        }));
+      };
+
+      return (
+        <div className="space-y-6">
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <div>
+              <h2 className="text-2xl font-bold">Wishlist Inteligente & Controle de Impulsos</h2>
+              <p className="text-sm text-[#344E41]">Economia potencial acumulada por desistências conscientes: <strong>{fmt(state.avoidedSavingsCents)}</strong></p>
+            </div>
+            <button onClick={onOpenSimulator} className="px-4 py-2 rounded-xl bg-[#344E41] text-[#F4F1E8] text-xs font-semibold">
+              Abrir Simulador Comparativo
+            </button>
+          </div>
+
+          <form onSubmit={addWish} className="bg-white/80 border border-[#C7CFBC] p-4 rounded-2xl grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
+            <div className="md:col-span-2">
+              <label className="text-xs text-[#344E41]">O que você deseja comprar?</label>
+              <input required value={item.name} onChange={e => setItem({ ...item, name: e.target.value })} placeholder="Ex: Kindle, Tênis..." className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm" />
+            </div>
+            <div>
+              <label className="text-xs text-[#344E41]">Valor (R$)</label>
+              <input required type="number" step="0.01" value={item.price} onChange={e => setItem({ ...item, price: e.target.value })} className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm" />
+            </div>
+            <div>
+              <label className="text-xs text-[#344E41]">Parcelas</label>
+              <input type="number" min="1" max="24" value={item.installments} onChange={e => setItem({ ...item, installments: e.target.value })} className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm" />
+            </div>
+            <div>
+              <label className="text-xs text-[#344E41]">Cartão</label>
+              <select value={item.cardId} onChange={e => setItem({ ...item, cardId: e.target.value })} className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm">
+                <option value="">À vista Débito</option>
+                {state.cards.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </div>
+            <button type="submit" className="px-4 py-2 rounded-xl bg-[#14291F] text-[#F4F1E8] text-sm font-semibold">
+              + Adicionar Desejo
+            </button>
+          </form>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {state.wishlist.map(w => {
+              const v = evaluateViability(w);
+              return (
+                <div key={w.id} className="bg-white/80 border border-[#C7CFBC] p-5 rounded-2xl space-y-3">
+                  <div className="flex justify-between items-start gap-2">
+                    <div>
+                      <h3 className="font-bold text-base">{w.name}</h3>
+                      <p className="text-xs text-[#344E41]">{fmt(w.priceCents)} · {w.installments}x de {fmt(Math.ceil(w.priceCents / w.installments))}</p>
+                    </div>
+                    <span className={`px-2.5 py-1 rounded-full text-xs font-semibold ${v.color}`}>{v.label}</span>
+                  </div>
+                  <p className="text-xs text-[#344E41] bg-[#F4F1E8] p-2.5 rounded-xl">{v.reason}</p>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <button onClick={() => convertToPurchase(w)} className="px-3 py-1.5 rounded-lg bg-[#344E41] text-[#F4F1E8] text-xs font-medium">
+                      Converter em Compra Real
+                    </button>
+                    <button onClick={() => giveUpItem(w)} className="px-3 py-1.5 rounded-lg bg-[#C7CFBC]/60 text-[#14291F] text-xs font-medium">
+                      Desistir (Somar Economia Potencial)
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    function GoalsView({ state, model, updateState }) {
+      const [depositAmt, setDepositAmt] = useState('');
+      const [provForm, setProvForm] = useState({ name: '', target: '', monthly: '' });
+
+      const addReserveDeposit = (e) => {
+        e.preventDefault();
+        const cents = toCents(depositAmt);
+        if (cents <= 0) return;
+        updateState(prev => ({
+          ...prev,
+          emergencyGoal: { ...prev.emergencyGoal, currentCents: (prev.emergencyGoal.currentCents || 0) + cents },
+          transactions: [{
+            id: `tx-res-${Date.now()}`,
+            kind: 'reserve_deposit',
+            description: 'Aporte Reserva de Emergência',
+            amountCents: cents,
+            date: todayISO(),
+            categoryId: 'outros',
+            method: 'debit',
+            accountId: prev.accounts[0]?.id || 'acc-1'
+          }, ...prev.transactions]
+        }));
+        setDepositAmt('');
+      };
+
+      const addProvision = (e) => {
+        e.preventDefault();
+        updateState(prev => ({
+          ...prev,
+          provisions: [...prev.provisions, {
+            id: `prov-${Date.now()}`,
+            name: provForm.name,
+            targetCents: toCents(provForm.target),
+            savedCents: 0,
+            monthlyCents: toCents(provForm.monthly)
+          }]
+        }));
+        setProvForm({ name: '', target: '', monthly: '' });
+      };
+
+      return (
+        <div className="space-y-6">
+          <h2 className="text-2xl font-bold">Reserva de Emergência & Provisões</h2>
+
+          <div className="bg-[#14291F] text-[#F4F1E8] p-6 rounded-2xl space-y-4">
+            <div className="flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <p className="text-xs text-[#C7CFBC]">Meta Principal ({state.emergencyGoal.targetMonths} meses de custos essenciais)</p>
+                <h3 className="text-2xl font-bold mt-1">{fmt(model.emergencyCurrentCents)} / {fmt(model.emergencyTargetCents)}</h3>
+                <p className="text-xs text-[#84977B] mt-1">Cobertura atual: {model.monthsCovered} meses · Base essencial: {fmt(model.essentialMonthlyCents)}/mês</p>
+              </div>
+              <form onSubmit={addReserveDeposit} className="flex gap-2">
+                <input
+                  type="number"
+                  step="0.01"
+                  placeholder="Valor aporte R$"
+                  value={depositAmt}
+                  onChange={e => setDepositAmt(e.target.value)}
+                  className="px-3 py-2 rounded-xl bg-[#344E41] text-white text-sm w-36"
+                />
+                <button type="submit" className="px-4 py-2 rounded-xl bg-[#84977B] text-[#14291F] font-semibold text-sm">
+                  + Aportar
+                </button>
+              </form>
+            </div>
+            <div className="w-full h-3 bg-[#344E41] rounded-full overflow-hidden">
+              <div className="h-full bg-[#84977B]" style={{ width: `${model.emergencyPct}%` }} />
+            </div>
+          </div>
+
+          <div className="bg-white/80 border border-[#C7CFBC] p-5 rounded-2xl space-y-4">
+            <h3 className="font-semibold">Provisões Financeiras (Veterinário, Presentes, Manutenção)</h3>
+            <form onSubmit={addProvision} className="grid grid-cols-1 md:grid-cols-4 gap-3">
+              <input required placeholder="Nome da provisão" value={provForm.name} onChange={e => setProvForm({ ...provForm, name: e.target.value })} className="px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm" />
+              <input required type="number" placeholder="Objetivo Total (R$)" value={provForm.target} onChange={e => setProvForm({ ...provForm, target: e.target.value })} className="px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm" />
+              <input required type="number" placeholder="Reserva Mensal (R$)" value={provForm.monthly} onChange={e => setProvForm({ ...provForm, monthly: e.target.value })} className="px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm" />
+              <button type="submit" className="px-4 py-2 rounded-xl bg-[#344E41] text-[#F4F1E8] text-sm font-semibold">+ Criar Provisão</button>
+            </form>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {state.provisions.map(p => (
+                <div key={p.id} className="p-3.5 rounded-xl bg-[#F4F1E8] border border-[#C7CFBC] flex justify-between items-center text-sm">
+                  <div>
+                    <p className="font-semibold">{p.name}</p>
+                    <p className="text-xs text-[#344E41]">Meta: {fmt(p.targetCents)} · Separação mensal: {fmt(p.monthlyCents)}</p>
+                  </div>
+                  <button onClick={() => updateState(prev => ({ ...prev, provisions: prev.provisions.filter(x => x.id !== p.id) }))} className="text-xs text-red-700">Remover</button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function PersonalCFOView({ state, model }) {
+      const [selectedQ, setSelectedQ] = useState(0);
+
+      const questions = [
+        {
+          q: 'Quanto posso gastar até o próximo salário?',
+          a: `Você tem ${fmt(model.realAvailableCents)} efetivamente livres até o próximo pagamento (em ${model.daysUntilPayday} dias), o que equivale a ${fmt(model.dailyAvailableCents)}/dia após descontar faturas abertas (${fmt(model.currentInvoicesTotalCents)}), contas fixas e sua margem de segurança.`
+        },
+        {
+          q: 'Quanto da minha renda futura já está comprometida?',
+          a: `Sua dívida total em cartões nos próximos 12 meses soma ${fmt(model.totalCardDebtCents)}. No próximo mês, suas faturas previstas somam ${fmt(model.projection12M[1]?.cardsCents || 0)} (${model.projection12M[1]?.commitmentPct || 0}% da sua renda líquida considerando despesas fixas).`
+        },
+        {
+          q: 'Qual cartão devo usar para uma compra hoje?',
+          a: model.cardSummaries.length === 0
+            ? 'Cadastre ao menos um cartão na aba Cartões para comparação.'
+            : (() => {
+                const best = [...model.cardSummaries].sort((a, b) => b.availableLimitCents - a.availableLimitCents)[0];
+                return `O cartão mais indicado hoje é o ${best.name}, pois possui ${fmt(best.availableLimitCents)} de limite disponível e fechamento no dia ${best.closingDay} (vencimento dia ${best.dueDay}).`;
+              })()
+        },
+        {
+          q: 'Como estará minha situação daqui a 6 meses?',
+          a: (() => {
+            const m6 = model.projection12M[5];
+            return m6
+              ? `Em ${m6.label}, seu saldo acumulado projetado será de ${fmt(m6.accumulatedCents)}, com faturas estimadas em ${fmt(m6.cardsCents)} e comprometimento de renda de ${m6.commitmentPct}%.`
+              : 'Dados insuficientes para projeção.';
+          })()
+        }
+      ];
+
+      return (
+        <div className="space-y-6">
+          <div>
+            <h2 className="text-2xl font-bold">Personal CFO — Inteligência & Diagnóstico</h2>
+            <p className="text-sm text-[#344E41]">Análises determinísticas 100% auditáveis baseadas nos seus números reais</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {questions.map((item, idx) => (
+              <button
+                key={idx}
+                onClick={() => setSelectedQ(idx)}
+                className={`p-4 rounded-2xl text-left border transition ${
+                  selectedQ === idx ? 'bg-[#14291F] text-[#F4F1E8] border-[#14291F]' : 'bg-white/80 border-[#C7CFBC] hover:border-[#344E41]'
+                }`}
+              >
+                <p className="font-semibold text-sm">{item.q}</p>
+              </button>
+            ))}
+          </div>
+
+          <div className="bg-white/90 border-2 border-[#344E41] p-6 rounded-2xl space-y-2">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#344E41]">Parecer do Personal CFO</span>
+            <p className="text-base leading-relaxed text-[#14291F]">{questions[selectedQ].a}</p>
+          </div>
+        </div>
+      );
+    }
+
+    function SettingsView({ state, updateState, syncStatus, syncMsg, onPush, onPull }) {
+      const fileInputRef = useRef(null);
+
+      const exportBackup = () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `personal-finance-os-backup-${todayISO()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+
+      const importBackup = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed && parsed.settings) {
+              updateState(parsed);
+              alert('Backup restaurado com sucesso!');
+            }
+          } catch (err) {
+            alert('Arquivo JSON inválido.');
+          }
+        };
+        reader.readAsText(file);
+      };
+
+      return (
+        <div className="space-y-6">
+          <h2 className="text-2xl font-bold">Configurações, Nuvem & Backup</h2>
+
+          <div className="bg-[#14291F] text-[#F4F1E8] p-6 rounded-2xl space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <Icon className="w-5 h-5 text-[#84977B]" name="cloud" />
+                <div>
+                  <h3 className="font-bold text-base">Sincronização em Nuvem (Google Sheets)</h3>
+                  <p className="text-xs text-[#C7CFBC]">Sincronize automaticamente seus dados entre computador e iPhone usando sua planilha no Drive.</p>
+                </div>
+              </div>
+              {syncMsg && (
+                <span className="text-xs px-3 py-1 rounded-full bg-[#344E41] text-[#F4F1E8]">
+                  {syncMsg}
+                </span>
+              )}
+            </div>
+
+            <div className="space-y-3">
+              <div>
+                <label className="text-xs text-[#C7CFBC] block mb-1">URL do Web App do Google Apps Script (termina em /exec)</label>
+                <input
+                  type="url"
+                  value={state.settings.sheetsUrl || ''}
+                  onChange={e => updateState(prev => ({
+                    ...prev,
+                    settings: { ...prev.settings, sheetsUrl: e.target.value.trim() }
+                  }))}
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#344E41] text-white placeholder-[#C7CFBC]/50 text-sm focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                <label className="flex items-center gap-2.5 text-sm cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(state.settings.autoSync)}
+                    onChange={e => updateState(prev => ({
+                      ...prev,
+                      settings: { ...prev.settings, autoSync: e.target.checked }
+                    }))}
+                    className="w-4 h-4 accent-[#84977B]"
+                  />
+                  <span>Sincronização Automática (Push/Pull em tempo real)</span>
+                </label>
+
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={onPush}
+                    disabled={!state.settings.sheetsUrl || syncStatus === 'syncing'}
+                    className="px-3.5 py-2 rounded-xl bg-[#84977B] text-[#14291F] font-semibold text-xs disabled:opacity-40"
+                  >
+                    Enviar agora para Sheets (Push)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onPull}
+                    disabled={!state.settings.sheetsUrl || syncStatus === 'syncing'}
+                    className="px-3.5 py-2 rounded-xl bg-[#F4F1E8] text-[#14291F] font-semibold text-xs disabled:opacity-40"
+                  >
+                    Baixar agora do Sheets (Pull)
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white/80 border border-[#C7CFBC] p-6 rounded-2xl grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+              <label className="text-xs text-[#344E41]">Salário Líquido Mensal (R$)</label>
+              <input
+                type="number"
+                value={Math.round((state.settings.netSalaryCents || 0) / 100)}
+                onChange={e => updateState(prev => ({ ...prev, settings: { ...prev.settings, netSalaryCents: toCents(e.target.value) } }))}
+                className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm font-semibold"
+              />
+            </div>
+            <div>
+              <label className="text-xs text-[#344E41]">Dia Habitual de Pagamento</label>
+              <input
+                type="number"
+                min="1"
+                max="31"
+                value={state.settings.payday || 5}
+                onChange={e => updateState(prev => ({ ...prev, settings: { ...prev.settings, payday: Number(e.target.value) } }))}
+                className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm font-semibold"
+              />
+            </div>
+            <div>
+              <label className="text-xs text-[#344E41]">Saldo Inicial Conta Corrente (R$)</label>
+              <input
+                type="number"
+                value={Math.round((state.accounts[0]?.initialBalanceCents || 0) / 100)}
+                onChange={e => updateState(prev => ({
+                  ...prev,
+                  accounts: prev.accounts.map((a, i) => i === 0 ? { ...a, initialBalanceCents: toCents(e.target.value) } : a)
+                }))}
+                className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm font-semibold"
+              />
+            </div>
+            <div>
+              <label className="text-xs text-[#344E41]">Margem de Segurança (R$)</label>
+              <input
+                type="number"
+                value={Math.round((state.settings.safetyMarginCents || 0) / 100)}
+                onChange={e => updateState(prev => ({ ...prev, settings: { ...prev.settings, safetyMarginCents: toCents(e.target.value) } }))}
+                className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-[#F4F1E8] text-sm font-semibold"
+              />
+            </div>
+          </div>
+
+          <div className="bg-white/80 border border-[#C7CFBC] p-6 rounded-2xl space-y-3">
+            <h3 className="font-bold text-base">Portabilidade, Backup & Dados</h3>
+            <p className="text-xs text-[#344E41]">
+              Exporte uma cópia de segurança em JSON antes de grandes alterações ou para restaurar seus dados manualmente.
+            </p>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <button onClick={exportBackup} className="px-4 py-2.5 rounded-xl bg-[#344E41] text-[#F4F1E8] text-xs font-semibold flex items-center gap-2">
+                <Icon className="w-4 h-4" name="download" /> Exportar Backup JSON
+              </button>
+              <button onClick={() => fileInputRef.current?.click()} className="px-4 py-2.5 rounded-xl bg-[#F4F1E8] border border-[#C7CFBC] text-[#14291F] text-xs font-semibold flex items-center gap-2">
+                <Icon className="w-4 h-4" name="upload" /> Importar Backup JSON
+              </button>
+              <button onClick={() => updateState(createDemoState())} className="px-4 py-2.5 rounded-xl bg-[#F4F1E8] border border-[#C7CFBC] text-[#14291F] text-xs font-semibold">
+                Carregar Dados de Demonstração
+              </button>
+              <input ref={fileInputRef} type="file" accept=".json" onChange={importBackup} className="hidden" />
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function SimulatorModal({ state, model, onClose }) {
+      const [price, setPrice] = useState('800');
+      const [installments, setInstallments] = useState(6);
+      const priceCents = toCents(price);
+      const partCents = Math.ceil(priceCents / Math.max(1, installments));
+
+      return (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+          <div className="bg-[#F4F1E8] border border-[#C7CFBC] rounded-2xl max-w-lg w-full p-6 space-y-4">
+            <div className="flex justify-between items-center">
+              <h3 className="font-bold text-lg">Simulador Comparativo de Compra</h3>
+              <button onClick={onClose} className="text-xs px-2.5 py-1 rounded bg-[#C7CFBC]/60">Fechar</button>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="text-xs text-[#344E41]">Valor da Compra (R$)</label>
+                <input type="number" value={price} onChange={e => setPrice(e.target.value)} className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-white text-sm font-semibold" />
+              </div>
+              <div>
+                <label className="text-xs text-[#344E41]">Parcelas Simulação</label>
+                <input type="number" min="1" max="24" value={installments} onChange={e => setInstallments(Number(e.target.value) || 1)} className="w-full mt-1 px-3 py-2 rounded-xl border border-[#C7CFBC] bg-white text-sm font-semibold" />
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div className="p-3.5 rounded-xl bg-white border border-[#C7CFBC] space-y-1">
+                <p className="font-bold text-sm">Cenário A: À Vista Hoje</p>
+                <p>Impacto imediato: <strong>-{fmt(priceCents)}</strong></p>
+                <p>Saldo livre após compra: <strong>{fmt(model.realAvailableCents - priceCents)}</strong></p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-white border border-[#C7CFBC] space-y-1">
+                <p className="font-bold text-sm">Cenário B: Em {installments}x</p>
+                <p>Parcela mensal: <strong>{fmt(partCents)}/mês</strong></p>
+                <p>Impacto nas próximas {installments} faturas</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
